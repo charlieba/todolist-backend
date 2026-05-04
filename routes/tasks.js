@@ -19,7 +19,7 @@ router.delete('/removeTask/:id', function(req, res, next) {
         tasks = tasks.filter(task => task._id != id); 
         res.status(200).json(tasks)
     }else {
-        res.status(400).json({})
+        res.status(400).json({"error": "Missing required fields: id"});
     }
 });
 
@@ -29,8 +29,10 @@ router.post('/addTask', function(req, res, next) {
     if(req.body && req.body.name && req.body.description && req.body.duedate){
         req.body._id = timestamp;
         tasks.push(req.body);
+    }else {
+        res.status(400).json({"error": "Missing required fields: name, description, duedate"});
     }
-    res.status(400).json(tasks);
+    res.status(200).json(tasks);
 });
 
 module.exports = router;

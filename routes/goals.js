@@ -19,7 +19,7 @@ router.delete('/removeGoal/:id', function(req, res, next) {
         goals = goals.filter(goal => goal._id != id); 
         res.status(200).json(goals)
     }else {
-        res.status(400).json({})
+        res.status(400).json({"error": "Missing required fields: id"});
     }
 });
 
@@ -29,8 +29,10 @@ router.post('/addGoal', function(req, res, next) {
     if(req.body && req.body.name && req.body.description && req.body.duedate){
         req.body._id = timestamp;
         goals.push(req.body);
+    }else {
+        res.status(400).json({"error": "Missing required fields: name, description, duedate"});
     }
-    res.status(400).json(goals);
+    res.status(200).json(goals);
 });
 
 module.exports = router;
