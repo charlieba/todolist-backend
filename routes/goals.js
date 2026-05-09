@@ -1,38 +1,47 @@
 var express = require('express');
 var router = express.Router();
+var GoalSchema = require('../models/goal');
 
-let goals = [
-    {_id: 1, name: 'Goal 1', description: 'Description for Goal 1', duedate: '2024-12-31'},
-    {_id: 2, name: 'Goal 2', description: 'Description for Goal 2', duedate: '2024-11-30'},
-    {_id: 3, name: 'Goal 3', description: 'Description for Goal 3', duedate: '2024-10-31'}
-];
 
-/* GET users listing. */
-router.get('/getGoals', function(req, res, next) {
-    res.json(goals)
+
+router.get('/getGoals', async function(req, res, next) {
+    try {
+      let response = await GoalSchema.find({});
+      res.status(200).json(response);
+    } catch (err) {
+        res.status(500).json({"error": err.message || "Error fetching goals"});
+    }
 });
 
 
-router.delete('/removeGoal/:id', function(req, res, next) {
+router.delete('/removeGoal/:id', async function(req, res, next) {
     if(req.params && req.params.id){
         let id = req.params.id;
-        goals = goals.filter(goal => goal._id != id); 
-        res.status(200).json(goals)
+        try {
+            let response = await GoalSchema.findByIdAndDelete(id);
+            res.status(200).json({"message": "Goal removed successfully"});
+        } catch (err) {
+            res.status(500).json({"error": err.message || "Error removing goal"});
+        }
     }else {
         res.status(400).json({"error": "Missing required fields: id"});
     }
 });
 
 
-router.post('/addGoal', function(req, res, next) {
-    let timestamp = Math.floor(Date.now() + Math.random());
+router.post('/addGoal', async function(req, res, next) {
     if(req.body && req.body.name && req.body.description && req.body.duedate){
-        req.body._id = timestamp;
-        goals.push(req.body);
+        let goal = new GoalSchema(req.body);
+        req.body.duedate = new Date(req.body.duedate);
+        try {
+            let response = await goal.save();
+            res.status(200).json(response);
+        } catch (err) {
+            res.status(500).json({"error": err.message || "Error saving goal"});
+        }
     }else {
         res.status(400).json({"error": "Missing required fields: name, description, duedate"});
     }
-    res.status(200).json(goals);
 });
 
 module.exports = router;

@@ -4,6 +4,8 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const router = express.Router()
+const dotenv = require('dotenv');
+const connectDB = require('./config/db');
 
 
 var indexRouter = require('./routes/index');
@@ -12,6 +14,9 @@ var goalsRouter = require('./routes/goals');
 var tasksRouter = require('./routes/tasks');
 
 var app = express();
+
+dotenv.config();
+connectDB();
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
