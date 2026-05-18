@@ -3,7 +3,7 @@ var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
-
+var cors = require('cors');
 var { connectDB } = require('./config/db');
 var initMysql = require("./config/initMysql");
 
@@ -15,7 +15,6 @@ var tasksRouter = require('./routes/tasks');
 var app = express();
 
 let mysqlDB = null;
-
 async function initializeDatabase() {
   try {
     if (process.env.DATABASE === 'MONGODB') {
@@ -35,6 +34,8 @@ async function initializeDatabase() {
 initializeDatabase();
 
 // view engine setup
+
+app.use(cors());
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
 
